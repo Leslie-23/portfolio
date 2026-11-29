@@ -6,11 +6,12 @@ import { WORK, type WorkItem } from "./work";
 /** Sites that refuse to be framed. VoIP is Leslie's own and set to frame-ancestors 'none' on purpose (it needs the microphone); the others are not his. */
 const REFUSES_FRAMING = new Set(["vop.mytrofficient.com", "www.nesisoft.com", "www.npmjs.com"]);
 
-/** Client work. Left out until the client has said yes to having it shown under Leslie's bar. Remove a slug here to include it. */
-const CLIENT_SITES = new Set(["sellis", "captivating-home", "nenecollectionz"]);
+/** Sites left out on purpose (a client who has not agreed to be shown under Leslie's bar, say). Add a slug here to send that site back to a plain new-tab link.
+ *  Sellis, Captivating Home Trade and Nene Collectionz were in here until Leslie decided to show them (29 Nov 2026). */
+const LEFT_OUT = new Set<string>();
 
 export function embeddable(w: WorkItem): boolean {
-  if (!w.live || CLIENT_SITES.has(w.slug)) return false;
+  if (!w.live || LEFT_OUT.has(w.slug)) return false;
   try { return new URL(w.live).protocol === "https:" && !REFUSES_FRAMING.has(new URL(w.live).host); } catch { return false; }
 }
 
