@@ -16,6 +16,7 @@ const APPS: App[] = [
   { name: "Campus Connect", what: "Campus social app", icon: "/work/icons/campus-connect.png", href: "/work/campus-connect" },
   { name: "Family Bible", what: "Bible app", icon: "/work/icons/family-bible.png", href: "/work/the-word" },
   { name: "Intellexa", what: "AI for SMEs", icon: "/work/icons/ai-sme.svg", href: "/work/ai-sme", svg: true },
+  { name: "Holo", what: "Desk tap zones", icon: "/work/icons/holo.png", href: "/work/holo" },
   { name: "Elena", what: "Developer assistant", icon: "/work/icons/elena.svg", href: "/work/elena", svg: true },
   { name: "Stewardly", what: "Team scheduling", icon: "/work/icons/stewardly.svg", href: "/work/stewardly", svg: true },
   { name: "Attendance", what: "Workforce tool", icon: "/work/icons/attendance.svg", href: "/work/attendance", svg: true },
