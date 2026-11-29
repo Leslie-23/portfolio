@@ -129,6 +129,10 @@ a:hover .frame-img img { transform: scale(1.015); }
   .marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
 }
 @keyframes marquee { to { transform: translateX(-50%); } }
+/* touch screens: the strip is a real scrollable row (swipeable) that MarqueeStrip nudges along; the CSS animation steps aside */
+.marquee-touch { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.marquee-touch::-webkit-scrollbar { display: none; }
+.marquee-touch .marquee-track { animation: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .marquee { -webkit-mask-image: none; mask-image: none; }
   .marquee-track { width: auto; flex-wrap: wrap; padding-inline: var(--pad); }
