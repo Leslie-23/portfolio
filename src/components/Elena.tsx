@@ -130,7 +130,7 @@ export default function Elena() {
   useEffect(() => { box.current?.scrollTo({ top: box.current.scrollHeight, behavior: reduced() ? "auto" : "smooth" }); }, [log, typing, choices]);
   useEffect(() => { if (!open) return; const k = (e: KeyboardEvent) => { if (e.key === "Escape") close(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [open]);
 
-  if (!ready) return null;
+  if (!ready || path?.startsWith("/view/")) return null;   // not over a framed site
   // never a dead end: whenever she has nothing specific to offer and is not mid-sentence, she offers the way on (this also covers coming back later)
   const shown = choices, fallback = choices.length === 0 && !typing && log.length > 0;
   const onPricing = path === "/pricing";   // the pricing page has a bar along the bottom on phones: sit above it
