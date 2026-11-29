@@ -86,7 +86,6 @@ const TOOLS: WorkItem[] = [
     stack: ["TypeScript"], status: "PROTOTYPE", repo: gh("vsce") },
   { slug: "holo", name: "Holo", year: "2026", category: "macOS research prototype", role: "Author", tier: "tool", filters: ["Tools", "Systems"],
     blurb: "A native Mac app that turns the desk around a MacBook into four tap zones, using only the built-in microphone. You calibrate it with ten taps in each zone, then each zone can play a sound, copy text, open a website, run a Shortcut or take a screenshot. A guided 60-tap test measures its accuracy on your own desk.",
-    note: "A research prototype. The automated signal-processing tests pass, but no accuracy figure is claimed: that has to be measured on each laptop and desk, and the physical test has not been run yet. The screens here show a simulated desk profile, not a real calibration. Audio is analysed on the device and discarded by default.",
     stack: ["Swift", "SwiftUI", "AVFoundation", "Core Audio"], status: "RESEARCH PROTOTYPE", repo: gh("Holo"),
     shots: [
       { src: "/work/holo/shots/desk.webp", caption: "Desk: four zones around the MacBook" },
