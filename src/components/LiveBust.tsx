@@ -4,9 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 /** The portrait, alive. The real picture is drawn through a WebGL grid that is bent in a few small places:
  *  the irises follow the cursor, the lids blink, the head turns a little toward you, and the jaw drops in time with the letters of whatever it is saying. Nothing here is a recording.
  *  Coordinates below are pixels of public/portrait/leslie.png (687 x 1083). */
-const W = 687, H = 1083;
-const PAD = 0.12;                    // spare canvas around the portrait so a head turn is never clipped
-const COLS = 96, ROWS = 150;
+const W = 687,
+  H = 1083;
+const PAD = 0.12; // spare canvas around the portrait so a head turn is never clipped
+const COLS = 96,
+  ROWS = 150;
 
 const LINES = [
   "Hi, I'm Leslie.",
@@ -14,6 +16,8 @@ const LINES = [
   "Founder of Trofficient. CTO of Beagine.",
   "Servers. Not just screens.",
   "Based in Accra. Say hi if you have a problem worth solving.",
+  "At 25,000 users currently",
+  "I turn ambitious ideas into working systems.",
 ];
 
 const VERT = `
@@ -125,7 +129,15 @@ const shapeFor = (ch: string): [number, number] => {
 };
 
 /** `ambient` is the phone version: no speech bubble and no talking, only the eyes drifting and slow blinks, at a lower frame rate. */
-export default function LiveBust({ onReady, onLost, ambient = false }: { onReady: () => void; onLost: () => void; ambient?: boolean }) {
+export default function LiveBust({
+  onReady,
+  onLost,
+  ambient = false,
+}: {
+  onReady: () => void;
+  onLost: () => void;
+  ambient?: boolean;
+}) {
   const cv = useRef<HTMLCanvasElement>(null);
   const [said, setSaid] = useState("");
   const [talking, setTalking] = useState(false);
@@ -135,115 +147,223 @@ export default function LiveBust({ onReady, onLost, ambient = false }: { onReady
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const canvas = cv.current!;
-    const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: true });
+    const gl = canvas.getContext("webgl", {
+      premultipliedAlpha: true,
+      alpha: true,
+      antialias: true,
+    });
     if (!gl) return;
 
-    const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
+    const sh = (type: number, src: string) => {
+      const s = gl.createShader(type)!;
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      return s;
+    };
     const prog = gl.createProgram()!;
-    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
     gl.useProgram(prog);
 
     // a grid of (COLS+1) x (ROWS+1) points over the picture
     const uv = new Float32Array((COLS + 1) * (ROWS + 1) * 2);
-    for (let j = 0, n = 0; j <= ROWS; j++) for (let i = 0; i <= COLS; i++) { uv[n++] = i / COLS; uv[n++] = j / ROWS; }
+    for (let j = 0, n = 0; j <= ROWS; j++)
+      for (let i = 0; i <= COLS; i++) {
+        uv[n++] = i / COLS;
+        uv[n++] = j / ROWS;
+      }
     const idx = new Uint16Array(COLS * ROWS * 6);
-    for (let j = 0, n = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++) {
-      const a = j * (COLS + 1) + i, b = a + 1, c = a + COLS + 1, d = c + 1;
-      idx.set([a, b, c, b, d, c], n); n += 6;
-    }
-    const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
-    const loc = gl.getAttribLocation(prog, "aUv"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
+    for (let j = 0, n = 0; j < ROWS; j++)
+      for (let i = 0; i < COLS; i++) {
+        const a = j * (COLS + 1) + i,
+          b = a + 1,
+          c = a + COLS + 1,
+          d = c + 1;
+        idx.set([a, b, c, b, d, c], n);
+        n += 6;
+      }
+    const vb = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+    gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "aUv");
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const ib = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idx, gl.STATIC_DRAW);
     const U = (n: string) => gl.getUniformLocation(prog, n);
-    const uGaze = U("uGaze"), uOpen = U("uOpen"), uRound = U("uRound"), uBlink = U("uBlink"), uBreath = U("uBreath"), uPad = U("uPad");
+    const uGaze = U("uGaze"),
+      uOpen = U("uOpen"),
+      uRound = U("uRound"),
+      uBlink = U("uBlink"),
+      uBreath = U("uBreath"),
+      uPad = U("uPad");
     gl.uniform1f(uPad, PAD);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-    let raf = 0, cancelled = false, visible = true, lastDraw = 0;
+    let raf = 0,
+      cancelled = false,
+      visible = true,
+      lastDraw = 0;
     const phone = innerWidth < 1024;
-    const lose = (e: Event) => { e.preventDefault(); cancelled = true; cancelAnimationFrame(raf); onLost(); };   // phones reclaim the GPU context under memory pressure
+    const lose = (e: Event) => {
+      e.preventDefault();
+      cancelled = true;
+      cancelAnimationFrame(raf);
+      onLost();
+    }; // phones reclaim the GPU context under memory pressure
     canvas.addEventListener("webglcontextlost", lose);
     const mouse = { x: 0, y: 0, seen: 0 };
-    const st = { gx: 0, gy: 0, open: 0, round: 0, blink: 0, nextBlink: 1.8, blinkAt: -1, };
-    let line: { text: string; t0: number } | null = null, hideAt = 0, spoken = 0;
+    const st = {
+      gx: 0,
+      gy: 0,
+      open: 0,
+      round: 0,
+      blink: 0,
+      nextBlink: 1.8,
+      blinkAt: -1,
+    };
+    let line: { text: string; t0: number } | null = null,
+      hideAt = 0,
+      spoken = 0;
 
     const say = (i?: number) => {
       const n = i ?? next.current++ % LINES.length;
       line = { text: LINES[n], t0: performance.now() / 1000 };
-      hideAt = 0; setTalking(true);
+      hideAt = 0;
+      setTalking(true);
     };
     speak.current = say;
 
     const img = new window.Image();
     img.onload = () => {
       if (cancelled) return;
-      const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
       const size = () => {
         const b = canvas.parentElement!.getBoundingClientRect();
-        const dpr = Math.min(innerWidth < 1024 ? 1.25 : 2, devicePixelRatio || 1);
-        const w = Math.round(b.width * (1 + 2 * PAD) * dpr), h = Math.round(b.height * (1 + 2 * PAD) * dpr);
-        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        const dpr = Math.min(
+          innerWidth < 1024 ? 1.25 : 2,
+          devicePixelRatio || 1,
+        );
+        const w = Math.round(b.width * (1 + 2 * PAD) * dpr),
+          h = Math.round(b.height * (1 + 2 * PAD) * dpr);
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
         gl.viewport(0, 0, canvas.width, canvas.height);
       };
       size();
-      const ro = new ResizeObserver(size); ro.observe(canvas.parentElement!);
+      const ro = new ResizeObserver(size);
+      ro.observe(canvas.parentElement!);
 
       const start = performance.now();
-      let last = start / 1000, first = true;
+      let last = start / 1000,
+        first = true;
       const frame = (now: number) => {
         if (cancelled) return;
         raf = requestAnimationFrame(frame);
-        if (!visible || document.hidden) { last = now / 1000; return; }
-        if ((phone || ambient) && now - lastDraw < (ambient ? 40 : 30)) return;   // a faint background needs no more than ~24 to 30 fps
+        if (!visible || document.hidden) {
+          last = now / 1000;
+          return;
+        }
+        if ((phone || ambient) && now - lastDraw < (ambient ? 40 : 30)) return; // a faint background needs no more than ~24 to 30 fps
         lastDraw = now;
-        const t = now / 1000, dt = Math.min(0.05, t - last); last = t;
+        const t = now / 1000,
+          dt = Math.min(0.05, t - last);
+        last = t;
 
         // gaze: toward the cursor if it has moved lately, otherwise a slow wander
         const box = canvas.parentElement!.getBoundingClientRect();
-        const fx = box.left + box.width * 0.5, fy = box.top + box.height * 0.42;
+        const fx = box.left + box.width * 0.5,
+          fy = box.top + box.height * 0.42;
         let tx: number, ty: number;
-        if (!ambient && t - mouse.seen < 4) { tx = clamp((mouse.x - fx) / (innerWidth * 0.45), -1, 1); ty = clamp((mouse.y - fy) / (innerHeight * 0.45), -1, 1); }
-        else { const a = ambient ? 0.8 : 1; tx = (Math.sin(t * 0.37) * 0.35 + Math.sin(t * 0.91) * 0.15) * a; ty = Math.sin(t * 0.29 + 1) * 0.18 * a; }
+        if (!ambient && t - mouse.seen < 4) {
+          tx = clamp((mouse.x - fx) / (innerWidth * 0.45), -1, 1);
+          ty = clamp((mouse.y - fy) / (innerHeight * 0.45), -1, 1);
+        } else {
+          const a = ambient ? 0.8 : 1;
+          tx = (Math.sin(t * 0.37) * 0.35 + Math.sin(t * 0.91) * 0.15) * a;
+          ty = Math.sin(t * 0.29 + 1) * 0.18 * a;
+        }
         const ke = 1 - Math.exp(-dt * 9);
-        st.gx += (tx - st.gx) * ke; st.gy += (ty - st.gy) * ke;
+        st.gx += (tx - st.gx) * ke;
+        st.gy += (ty - st.gy) * ke;
 
         // blink, now and then, sometimes twice
-        if (st.blinkAt < 0 && t > st.nextBlink) { st.blinkAt = t; }
+        if (st.blinkAt < 0 && t > st.nextBlink) {
+          st.blinkAt = t;
+        }
         if (st.blinkAt >= 0) {
           const k = (t - st.blinkAt) / 0.2;
           st.blink = k < 1 ? Math.sin(k * Math.PI) : 0;
-          if (k >= 1) { st.blinkAt = -1; st.nextBlink = t + (Math.random() < (ambient ? 0.1 : 0.18) ? 0.25 : (ambient ? 3 : 2.4) + Math.random() * 3.2); }
+          if (k >= 1) {
+            st.blinkAt = -1;
+            st.nextBlink =
+              t +
+              (Math.random() < (ambient ? 0.1 : 0.18)
+                ? 0.25
+                : (ambient ? 3 : 2.4) + Math.random() * 3.2);
+          }
         }
 
         // speech: the mouth follows the letters being typed
-        let openT = 0, roundT = 0;
+        let openT = 0,
+          roundT = 0;
         if (line) {
-          const e = t - line.t0, n = Math.floor(e * 16);
+          const e = t - line.t0,
+            n = Math.floor(e * 16);
           if (n < line.text.length) {
-            if (n !== spoken) { spoken = n; setSaid(line.text.slice(0, n + 1)); }
+            if (n !== spoken) {
+              spoken = n;
+              setSaid(line.text.slice(0, n + 1));
+            }
             const ch = line.text[n] ?? " ";
             const wob = 0.85 + 0.15 * Math.sin(t * 38);
-            const [o, rd] = shapeFor(ch); openT = o * wob; roundT = rd;
+            const [o, rd] = shapeFor(ch);
+            openT = o * wob;
+            roundT = rd;
           } else {
-            if (!hideAt) { hideAt = t + 3.2; setSaid(line.text); setTalking(false); spoken = -1; }
-            if (t > hideAt) { line = null; setSaid(""); spoken = -1; }
+            if (!hideAt) {
+              hideAt = t + 3.2;
+              setSaid(line.text);
+              setTalking(false);
+              spoken = -1;
+            }
+            if (t > hideAt) {
+              line = null;
+              setSaid("");
+              spoken = -1;
+            }
           }
         }
-        st.open += (openT - st.open) * (1 - Math.exp(-dt * 18)); st.round += (roundT - st.round) * (1 - Math.exp(-dt * 14));
+        st.open += (openT - st.open) * (1 - Math.exp(-dt * 18));
+        st.round += (roundT - st.round) * (1 - Math.exp(-dt * 14));
 
         gl.uniform2f(uGaze, st.gx, st.gy);
-        gl.uniform1f(uOpen, st.open); gl.uniform1f(uRound, st.round); gl.uniform1f(uBlink, st.blink);
+        gl.uniform1f(uOpen, st.open);
+        gl.uniform1f(uRound, st.round);
+        gl.uniform1f(uBlink, st.blink);
         gl.uniform1f(uBreath, Math.sin(t * 1.3));
-        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
         gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0);
-        if (first) { first = false; onReady(); if (!ambient) setTimeout(() => !cancelled && say(0), 900); }
+        if (first) {
+          first = false;
+          onReady();
+          if (!ambient) setTimeout(() => !cancelled && say(0), 900);
+        }
       };
       raf = requestAnimationFrame(frame);
       cleanup.push(() => ro.disconnect());
@@ -251,30 +371,77 @@ export default function LiveBust({ onReady, onLost, ambient = false }: { onReady
     img.src = "/portrait/leslie.png";
 
     const cleanup: (() => void)[] = [];
-    const move = (e: PointerEvent) => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.seen = performance.now() / 1000; };
+    const move = (e: PointerEvent) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.seen = performance.now() / 1000;
+    };
     addEventListener("pointermove", move, { passive: true });
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }); io.observe(canvas.parentElement!);
-    return () => { cancelled = true; cancelAnimationFrame(raf); removeEventListener("pointermove", move); canvas.removeEventListener("webglcontextlost", lose); io.disconnect(); cleanup.forEach((f) => f()); };
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+    });
+    io.observe(canvas.parentElement!);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf);
+      removeEventListener("pointermove", move);
+      canvas.removeEventListener("webglcontextlost", lose);
+      io.disconnect();
+      cleanup.forEach((f) => f());
+    };
   }, [onReady, onLost, ambient]);
 
   const poke = useCallback(() => speak.current(), []);
 
-  if (ambient) return (
-    <canvas ref={cv} aria-hidden className="pointer-events-none absolute z-10"
-      style={{ left: `${-PAD * 100}%`, top: `${-PAD * 100}%`, width: `${(1 + PAD * 2) * 100}%`, height: `${(1 + PAD * 2) * 100}%` }} />
-  );
+  if (ambient)
+    return (
+      <canvas
+        ref={cv}
+        aria-hidden
+        className="pointer-events-none absolute z-10"
+        style={{
+          left: `${-PAD * 100}%`,
+          top: `${-PAD * 100}%`,
+          width: `${(1 + PAD * 2) * 100}%`,
+          height: `${(1 + PAD * 2) * 100}%`,
+        }}
+      />
+    );
   return (
     <>
-      <canvas ref={cv} aria-hidden onClick={poke} className="absolute z-10 cursor-pointer"
-        style={{ left: `${-PAD * 100}%`, top: `${-PAD * 100}%`, width: `${(1 + PAD * 2) * 100}%`, height: `${(1 + PAD * 2) * 100}%` }} />
+      <canvas
+        ref={cv}
+        aria-hidden
+        onClick={poke}
+        className="absolute z-10 cursor-pointer"
+        style={{
+          left: `${-PAD * 100}%`,
+          top: `${-PAD * 100}%`,
+          width: `${(1 + PAD * 2) * 100}%`,
+          height: `${(1 + PAD * 2) * 100}%`,
+        }}
+      />
       {/* what it is saying: only where there is room beside the portrait */}
-      <div aria-hidden className="pointer-events-none absolute bottom-[8%] left-[-30%] z-20 hidden w-[62%] max-w-[260px] lg:block">
-        <p className={`rounded-2xl rounded-br-sm border border-line bg-bg px-4 py-3 text-[15px] font-medium leading-snug tracking-[-0.01em] shadow-[0_8px_30px_-12px_rgba(0,0,0,.25)] transition-all duration-300 ${said ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"}`}>
-          {said || " "}{talking && <span className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-accent" />}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute bottom-[8%] left-[-30%] z-20 hidden w-[62%] max-w-[260px] lg:block"
+      >
+        <p
+          className={`rounded-2xl rounded-br-sm border border-line bg-bg px-4 py-3 text-[15px] font-medium leading-snug tracking-[-0.01em] shadow-[0_8px_30px_-12px_rgba(0,0,0,.25)] transition-all duration-300 ${said ? "translate-y-0 opacity-100" : "translate-y-1 opacity-0"}`}
+        >
+          {said || " "}
+          {talking && (
+            <span className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-accent" />
+          )}
         </p>
       </div>
-      <button type="button" onClick={poke} className="label absolute bottom-[1%] left-[-30%] z-20 hidden h-8 items-center gap-2 rounded-full border border-line bg-bg px-3 text-mute hover:text-ink lg:flex">
-        <i aria-hidden className="h-[7px] w-[7px] rounded-full bg-accent" />Say something
+      <button
+        type="button"
+        onClick={poke}
+        className="label absolute bottom-[1%] left-[-30%] z-20 hidden h-8 items-center gap-2 rounded-full border border-line bg-bg px-3 text-mute hover:text-ink lg:flex"
+      >
+        <i aria-hidden className="h-[7px] w-[7px] rounded-full bg-accent" />
+        Say something
       </button>
     </>
   );
