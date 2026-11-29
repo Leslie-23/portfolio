@@ -8,6 +8,7 @@ import Ask from "@/components/Ask";
 import { ownership } from "@/components/WorkCard";
 import JsonLd from "@/components/JsonLd";
 import { WORK, getWork, sentence, type WorkItem } from "@/lib/work";
+import { embeddable, visitHref } from "@/lib/embed";
 import { SITE_URL, abs, breadcrumbLd } from "@/lib/seo";
 
 export function generateStaticParams() { return WORK.map((w) => ({ slug: w.slug })); }
@@ -48,14 +49,16 @@ function Hero({ w }: { w: WorkItem }) {
         ))}
       </div>
     );
-  if (w.image)
-    return (
-      <a href={w.live ?? w.repo} target="_blank" rel="noopener noreferrer" className="block" aria-label={`Open ${w.name}`}>
-        <div className="frame-img aspect-[16/9] !rounded-[18px] border border-line">
-          <Image src={w.image} alt={`${w.name}, the live product`} fill sizes="(min-width: 1024px) 80vw, 95vw" className="object-cover object-top" priority />
-        </div>
-      </a>
+  if (w.image) {
+    const pic = (
+      <div className="frame-img aspect-[16/9] !rounded-[18px] border border-line">
+        <Image src={w.image} alt={`${w.name}, the live product`} fill sizes="(min-width: 1024px) 80vw, 95vw" className="object-cover object-top" priority />
+      </div>
     );
+    return embeddable(w)
+      ? <Link href={visitHref(w)!} className="block" aria-label={`Open ${w.name}`}>{pic}</Link>
+      : <a href={w.live ?? w.repo} target="_blank" rel="noopener noreferrer" className="block" aria-label={`Open ${w.name}`}>{pic}</a>;
+  }
   return <div className="panel h-[260px] overflow-hidden md:h-[360px]"><Dither shape={{ kind: "rings", cx: 0.75, cy: 0.35 }} cell={6} /></div>;
 }
 
@@ -165,7 +168,9 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             <p className="t-lead mt-5 max-w-[56ch]">{w.blurb}</p>
           </div>
           <div className="flex flex-wrap gap-2 md:gap-3">
-            {w.live && <a href={w.live} target="_blank" rel="noopener noreferrer" className="btn btn-solid">{w.slug === "git-helper" ? "View on npm" : "Visit the live product"}</a>}
+            {w.live && (embeddable(w)
+              ? <Link href={visitHref(w)!} className="btn btn-solid">Visit the live product</Link>
+              : <a href={w.live} target="_blank" rel="noopener noreferrer" className="btn btn-solid">{w.slug === "git-helper" ? "View on npm" : "Visit the live product"}</a>)}
             {w.repo && <a href={w.repo} target="_blank" rel="noopener noreferrer" className="btn">Source on GitHub</a>}
           </div>
         </div>
