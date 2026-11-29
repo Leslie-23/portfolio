@@ -86,7 +86,7 @@ const TOOLS: WorkItem[] = [
     stack: ["TypeScript"], status: "PROTOTYPE", repo: gh("vsce") },
   { slug: "holo", name: "Holo", year: "2026", category: "macOS research prototype", role: "Author", tier: "tool", filters: ["Tools", "Systems"],
     blurb: "A native Mac app that turns the desk around a MacBook into four tap zones, using only the built-in microphone. You calibrate it with ten taps in each zone, then each zone can play a sound, copy text, open a website, run a Shortcut or take a screenshot. A guided 60-tap test measures its accuracy on your own desk.",
-    stack: ["Swift", "SwiftUI", "AVFoundation", "Core Audio"], status: "RESEARCH PROTOTYPE", repo: gh("Holo"),
+    stack: ["Swift", "SwiftUI", "AVFoundation", "Core Audio"], status: "RESEARCH PROTOTYPE", repo: gh("Holo"), image: "/work/holo/shots/desk.webp",
     shots: [
       { src: "/work/holo/shots/desk.webp", caption: "Desk: four zones around the MacBook" },
       { src: "/work/holo/shots/actions.webp", caption: "Actions: one per zone" },
@@ -95,7 +95,7 @@ const TOOLS: WorkItem[] = [
     ] },
   { slug: "openstock", name: "OpenStock", year: "2026", category: "Deployment", role: "Deployment", tier: "tool", filters: ["Tools", "Web"],
     blurb: "A deployed instance of the open-source OpenStock inventory system (by florianjs), set up on Cloudflare.",
-    stack: ["Nuxt 4", "Cloudflare D1"], status: "DEPLOYED", repo: gh("openstock"),
+    stack: ["Nuxt 4", "Cloudflare D1"], status: "DEPLOYED", repo: gh("openstock"), image: "/work/openstock/shots/dashboard.webp",
     shots: [
       { src: "/work/openstock/shots/dashboard.webp", caption: "Dashboard" },
       { src: "/work/openstock/shots/products.webp", caption: "Products" },
