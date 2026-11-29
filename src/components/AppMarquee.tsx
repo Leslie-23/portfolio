@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import MarqueeStrip from "./MarqueeStrip";
 
 type App = { name: string; what: string; icon: string; href?: string; svg?: boolean; wide?: boolean; dark?: boolean; external?: boolean };
 
@@ -51,12 +52,12 @@ function Item({ a, hidden = false }: { a: App; hidden?: boolean }) {
 
 function Strip({ apps, label, reverse = false, className = "" }: { apps: App[]; label: string; reverse?: boolean; className?: string }) {
   return (
-    <div className={`marquee bleed border-y border-line py-4 ${reverse ? "marquee-rev" : ""} ${className}`} role="group" aria-label={label}>
+    <MarqueeStrip reverse={reverse} className={className} label={label}>
       <div className="marquee-track">
         <ul className="marquee-set">{apps.map((a) => <Item key={a.name} a={a} />)}</ul>
         <ul className="marquee-set marquee-dup" aria-hidden="true">{apps.map((a) => <Item key={a.name} a={a} hidden />)}</ul>
       </div>
-    </div>
+    </MarqueeStrip>
   );
 }
 
@@ -76,7 +77,7 @@ export default function AppMarquee() {
   return (
     <div className="mt-8 md:mt-12">
       <Strip apps={APPS} label="Apps and products I've built" />
-      <p className="label mb-0 mt-5 text-mute">In production at work · names and icons only</p>
+      <p className="label mb-0 mt-5 text-mute">In production at work</p>
       <Strip apps={PROD} label="Production work at the organisations I build for" reverse className="mt-3" />
     </div>
   );
