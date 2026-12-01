@@ -23,6 +23,7 @@ export type WorkItem = {
   tier: "case" | "site" | "tool";
   project?: Project;
   note?: string;      // honest caveat, e.g. a deployment of someone else's software
+  access?: { subject: string; body: string }; // a private deployment: no public link, a "Request access" email to Leslie instead
   shots?: { src: string; caption: string; phone?: true }[]; // desktop and phone screenshots for the detail page
 };
 
@@ -112,6 +113,7 @@ const TOOLS: WorkItem[] = [
     blurb: "An open-source WhatsApp API gateway by rmyndharis: a REST API, multiple sessions, webhooks and a web dashboard. My fork adds message templates, an appearance redesign and a built-in auto-reply with an AI assistant fallback.",
     note: "Based on the open-source OpenWA project by rmyndharis. The additions are mine: a message-templates page and an appearance and palette redesign for the dashboard, a built-in auto-reply (keyword rules, a welcome message and after-hours replies), an AI fallback that answers from a live product catalogue, and a deployment overlay for running it behind my own Caddy proxy. It runs on my own server.",
     stack: ["NestJS", "TypeScript", "React", "whatsapp-web.js", "Groq", "Docker"], status: "DEPLOYED", repo: gh("OpenWA"), image: "/work/openwa/shots/auto-reply.webp",
+    access: { subject: "Access to OpenWA", body: "Hi Leslie,\n\nI would like access to your OpenWA deployment.\n\nWhat I want to use it for:\n\n" },
     shots: [
       { src: "/work/openwa/shots/auto-reply.webp", caption: "Auto-reply: welcome message, after-hours message and keyword rules" },
       { src: "/work/openwa/shots/templates.webp", caption: "Message templates" },

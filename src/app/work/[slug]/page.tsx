@@ -9,6 +9,7 @@ import { ownership } from "@/components/WorkCard";
 import JsonLd from "@/components/JsonLd";
 import { WORK, getWork, sentence, type WorkItem } from "@/lib/work";
 import { embeddable, visitHref } from "@/lib/embed";
+import { PERSON } from "@/lib/data";
 import { SITE_URL, abs, breadcrumbLd } from "@/lib/seo";
 
 export function generateStaticParams() { return WORK.map((w) => ({ slug: w.slug })); }
@@ -171,6 +172,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
             {w.live && (embeddable(w)
               ? <Link href={visitHref(w)!} className="btn btn-solid">Visit the live product</Link>
               : <a href={w.live} target="_blank" rel="noopener noreferrer" className="btn btn-solid">{w.slug === "git-helper" ? "View on npm" : "Visit the live product"}</a>)}
+            {w.access && <a href={`mailto:${PERSON.email}?subject=${encodeURIComponent(w.access.subject)}&body=${encodeURIComponent(w.access.body)}`} className="btn btn-solid">Request access</a>}
             {w.repo && <a href={w.repo} target="_blank" rel="noopener noreferrer" className="btn">Source on GitHub</a>}
           </div>
         </div>
