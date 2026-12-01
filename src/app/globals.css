@@ -178,8 +178,8 @@ a:hover .frame-img img { transform: scale(1.015); }
 /* the editorial index on the home page: a sideways strip of every project (components/EditorialIndex.tsx) */
 .mag-scroll { scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; --h: max(min(52vw, 620px), 240px); }
 .mag-scroll::-webkit-scrollbar { display: none; }
-.mag { display: grid; gap: 2px; grid-template-rows: repeat(2, minmax(0, 1fr)); grid-auto-flow: column; grid-auto-columns: 132px; }
-.mag-t { min-width: 0; min-height: 0; }
+.mag { display: grid; gap: 2px; grid-template-rows: repeat(2, minmax(0, 1fr)); grid-auto-flow: column dense; grid-auto-columns: 132px; }
+.mag-t { min-width: 0; min-height: 0; grid-column: span var(--mcs, 1); grid-row: span var(--mrs, 1); }
 .mag-t:first-child { grid-row: 1 / span 2; grid-column: 1; width: 62vw; max-width: 300px; }
 @media (min-width: 768px) {
   .mag { grid-template-rows: repeat(3, minmax(0, 1fr)); grid-auto-flow: row; grid-auto-columns: calc((var(--h) - 4px) / 3 * 0.8); }

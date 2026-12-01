@@ -34,12 +34,21 @@ function layout(items: Tile[]): Placed[] {
   return out;
 }
 
+/** Phone sizes: a mix of 1x1, tall, wide and big tiles. Seeded (not Math.random) so the server and the browser agree and it never jumps.
+ *  Tiles with a screenshot lean bigger so the pictures get room; type tiles lean small. */
+function phoneSizes(items: (Tile | null)[]): [number, number][] {
+  let seed = 7; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const withPic: [number, number][] = [[1, 2], [2, 1], [2, 2], [1, 1], [2, 1]], plain: [number, number][] = [[1, 1], [1, 1], [2, 1], [1, 2], [1, 1]];
+  return items.map((t) => { const pool = t === null ? [[2, 1] as [number, number]] : t.image ? withPic : plain; return pool[Math.floor(rnd() * pool.length)]; });
+}
+
 const TINT = ["bg-soft text-ink", "bg-ink text-white ring-1 ring-inset ring-white/15", "bg-accent text-[#0b0b0c]"];
 const two = (n: number) => String(n).padStart(2, "0");
 
 export default function EditorialIndex({ items }: { items: Tile[] }) {
   const sc = useRef<HTMLDivElement>(null);
   const placed = layout(items);
+  const sizes = phoneSizes(placed.map((p) => p.t));
   const years = items.map((i) => parseInt(i.year)).filter(Boolean);
   const span = years.length ? `${Math.min(...years)}—${Math.max(...years)}` : "";
   const go = (dir: 1 | -1) => {
@@ -61,7 +70,8 @@ export default function EditorialIndex({ items }: { items: Tile[] }) {
               <p className="label !text-[10px] text-white/60 md:!text-[11px]">Scroll sideways <span aria-hidden>→</span></p>
             </li>
             {placed.map((p, i) => {
-              const style = { "--c": p.c, "--cs": p.cs, "--r": p.r, "--rs": p.rs } as React.CSSProperties;
+              const [mcs, mrs] = sizes[i], big = mcs * mrs >= 2;
+              const style = { "--c": p.c, "--cs": p.cs, "--r": p.r, "--rs": p.rs, "--mcs": mcs, "--mrs": mrs } as React.CSSProperties;
               if (!p.t) return (
                 <li key="all" className="mag-t" style={style}>
                   <Link href="/work" className="group flex h-full w-full flex-col justify-between bg-accent p-4 text-[#0b0b0c] md:p-6">
@@ -75,10 +85,10 @@ export default function EditorialIndex({ items }: { items: Tile[] }) {
                 <li key={t.slug} className="mag-t" style={style}>
                   <Link href={`/work/${t.slug}`} aria-label={label} className="group relative block h-full w-full overflow-hidden bg-soft">
                     <Image src={t.image} alt="" fill sizes={feature ? "(min-width: 768px) 40vw, 45vw" : "(min-width: 768px) 28vw, 45vw"} className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]" />
-                    <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
+                    <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/35 to-transparent md:from-black/75 md:via-black/5" />
                     <span aria-hidden className="label absolute left-3 top-3 !text-[9px] text-white/85 max-md:hidden md:!text-[10px]">No. {two(i + 1)}</span>
                     <span aria-hidden className="absolute inset-x-3 bottom-3 text-white">
-                      <span className={`block font-medium leading-tight tracking-[-0.03em] ${feature ? "text-[15px] md:text-[30px]" : "text-[13px] md:text-[18px]"}`}>{t.name}</span>
+                      <span className={`block font-medium leading-tight tracking-[-0.03em] ${feature ? "text-[15px] md:text-[30px]" : big ? "text-[17px] md:text-[18px]" : "text-[13px] md:text-[18px]"}`}>{t.name}</span>
                       <span className="label mt-1 block !text-[9px] text-white/70 md:!text-[10px]"><span className="max-md:hidden">{t.category} · </span>{t.year}</span>
                     </span>
                   </Link>
@@ -90,7 +100,7 @@ export default function EditorialIndex({ items }: { items: Tile[] }) {
                   <Link href={`/work/${t.slug}`} aria-label={label} className={`group flex h-full w-full flex-col justify-between p-3 md:p-5 ${tone}`}>
                     <span aria-hidden className="label !text-[9px] opacity-70 md:!text-[10px]">No. {two(i + 1)}</span>
                     <span aria-hidden>
-                      <span className="block text-[clamp(15px,2.2vw,34px)] font-medium leading-[0.98] tracking-[-0.045em] [overflow-wrap:anywhere]">{t.name}</span>
+                      <span className={`block ${big ? "max-md:text-[22px]" : ""} text-[clamp(15px,2.2vw,34px)] font-medium leading-[0.98] tracking-[-0.045em] [overflow-wrap:anywhere]`}>{t.name}</span>
                       <span className="label mt-2 block !text-[9px] opacity-70 md:!text-[10px]"><span className="max-md:hidden">{t.category} · </span>{t.year}</span>
                     </span>
                   </Link>
@@ -111,9 +121,9 @@ export default function EditorialIndex({ items }: { items: Tile[] }) {
       <div className="mx-auto flex max-w-[1280px] flex-wrap items-end justify-between gap-x-10 gap-y-3 px-5 pt-5 sm:px-8 lg:px-14">
         <div>
           <p className="label text-mute">The index · {span}</p>
-          <h3 className="t-big mt-2">Everything, in one spread</h3>
+          <h3 className="t-big mt-2">The whole lot.</h3>
         </div>
-        <p className="max-w-[52ch] text-[16px] leading-relaxed text-body">Every project on this site, from the apps people use to the small tools. Scroll along; every tile opens its page.</p>
+        <p className="max-w-[52ch] text-[16px] leading-relaxed text-body">Every app, site and tool I&apos;ve made, on one strip. Swipe along and tap any of them.</p>
       </div>
     </div>
   );
