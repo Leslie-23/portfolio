@@ -6,6 +6,7 @@ import WorkCard, { ownership } from "@/components/WorkCard";
 import ExperienceList from "@/components/ExperienceList";
 import HeroPill from "@/components/HeroPill";
 import AppMarquee from "@/components/AppMarquee";
+import EditorialIndex from "@/components/EditorialIndex";
 import StoryTimeline from "@/components/StoryTimeline";
 import BustBuild from "@/components/BustBuild";
 import AfricaMark from "@/components/AfricaMark";
@@ -130,6 +131,7 @@ export default function Home() {
             </div>
           </Link>
         )}
+        <EditorialIndex items={WORK.map((w) => ({ slug: w.slug, name: w.name, year: w.year, category: w.category, image: w.image ?? w.phones?.[0] ?? w.gallery?.[0]?.src ?? w.shots?.[0]?.src }))} />
         <div className="mt-12 md:mt-16">
           <ul className="swipe grid gap-3 md:grid-cols-5">
             {rest.map((w) => <li key={w.slug}><WorkCard w={w} sizes="(min-width: 1024px) 20vw, 90vw" /></li>)}
