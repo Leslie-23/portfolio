@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Ask from "@/components/Ask";
 import Slide, { H } from "@/components/Slide";
+import JsonLd from "@/components/JsonLd";
+import { SITE_URL, abs, breadcrumbLd } from "@/lib/seo";
 import { BIG, CREW, CREW_SITE, HOUSE_RULES, RECEIPTS, TEAM_STORY, type Member } from "@/lib/team";
 
 export const metadata: Metadata = {
@@ -11,14 +13,33 @@ export const metadata: Metadata = {
 };
 
 const byId = (id: Member["id"]) => CREW.find((m) => m.id === id)!;
-const POSTER = (["efo", "leslie", "joyce", "elton"] as const).map(byId);   // the poster's order
+const POSTER = (["efo", "leslie", "joyce", "elton"] as const).map(byId);   // the order you see on screen
+/* The order in the page's code, which is what search engines read: Leslie's portrait first, then the same order as above.
+   CSS `order` puts everyone back in the on-screen order, so nothing looks different. */
+const IN_CODE = (["leslie", "efo", "joyce", "elton"] as const).map(byId);
 const Who = ({ m }: { m: Member }) => (
   <span className={`inline-flex h-7 items-center gap-1.5 rounded-full border px-2.5 text-[13px] font-medium ${m.me ? "border-ink bg-ink text-bg" : "border-line bg-bg text-ink"}`}>{m.me && <i aria-hidden className="h-[6px] w-[6px] rounded-full bg-accent" />}{m.name}</span>
 );
 
+const TEAM_LD = [
+  {
+    "@type": "AboutPage",
+    "@id": `${SITE_URL}/team#page`,
+    url: abs("/team"),
+    name: "Team",
+    description: metadata.description,
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    // the picture a search engine should use for this page: Leslie's portrait
+    primaryImageOfPage: { "@type": "ImageObject", url: abs("/portrait/leslie.png"), caption: "Leslie Paul Ajayi, a faceted greyscale portrait" },
+    mainEntity: { "@id": `${SITE_URL}/#person` },
+  },
+  breadcrumbLd([{ name: "Home", path: "/" }, { name: "Team", path: "/team" }]),
+];
+
 export default function TeamPage() {
   return (
     <>
+      <JsonLd data={TEAM_LD} />
       <Slide label="Team" labelNode={<><b className="font-bold [font-variant:small-caps] text-ink">400</b><span aria-hidden className="mx-2 text-line">·</span>Team</>} className="relative isolate overflow-hidden">
         <div className="mt-7 grid gap-5 md:mt-10 md:gap-8 lg:grid-cols-[1fr_400px] lg:items-end">
           <H as="h1" className="t-hero">A crew of four</H>
@@ -36,10 +57,13 @@ export default function TeamPage() {
         </ul>
         {/* the four of us, lightly, like a film poster: Selorm, Leslie, Joyce, Elton */}
         <div aria-hidden className="pointer-events-none relative mt-8 flex h-[210px] items-end justify-center px-0 opacity-[0.28] mix-blend-multiply md:absolute md:inset-x-0 md:bottom-0 md:-z-10 md:mt-0 md:h-[92%] md:opacity-[0.2] [-webkit-mask-image:linear-gradient(to_top,transparent_0%,#000_22%,#000_100%)] [mask-image:linear-gradient(to_top,transparent_0%,#000_22%,#000_100%)] md:px-0">
-          {POSTER.map((m, i) => (
-            <Image key={m.id} src={m.bust.src} alt="" width={m.bust.w} height={m.bust.h} priority={i < 2} sizes="(min-width: 1024px) 32vw, 40vw"
-              className={`h-full w-auto min-w-0 max-w-[46%] shrink object-contain object-bottom md:max-w-[34%] ${i ? "-ml-[7%] md:-ml-[1%]" : ""} ${i % 2 ? "" : "h-[88%]"}`} style={{ zIndex: POSTER.length - i, position: "relative" }} />
-          ))}
+          {IN_CODE.map((m) => {
+            const i = POSTER.indexOf(m);   // where this person stands on screen
+            return (
+              <Image key={m.id} src={m.bust.src} alt={m.me ? `${m.name === "Leslie" ? "Leslie Paul Ajayi" : m.name}, a faceted greyscale portrait` : ""} width={m.bust.w} height={m.bust.h} priority={i < 2} sizes="(min-width: 1024px) 32vw, 40vw"
+                className={`h-full w-auto min-w-0 max-w-[46%] shrink object-contain object-bottom md:max-w-[34%] ${i ? "-ml-[7%] md:-ml-[1%]" : ""} ${i % 2 ? "" : "h-[88%]"}`} style={{ order: i, zIndex: POSTER.length - i, position: "relative" }} />
+            );
+          })}
         </div>
       </Slide>
 

@@ -13,7 +13,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { p: "/contact", priority: 0.7 },
     { p: "/team", priority: 0.6 },
     { p: "/notes", priority: 0.6 },
-  ].map(({ p, priority }) => ({ url: SITE_URL + p, lastModified: latest, priority }));
+  ].map(({ p, priority }) => ({
+    url: SITE_URL + p, lastModified: latest, priority,
+    // the Team page's pictures, Leslie's first
+    ...(p === "/team" ? { images: ["/portrait/leslie.png", "/team/efo.png", "/team/joyce.png", "/team/elton.png"].map((i) => SITE_URL + i) } : {}),
+  }));
   return [
     ...pages,
     ...WORK.map((w) => ({ url: `${SITE_URL}/work/${w.slug}`, lastModified: latest, priority: w.tier === "case" ? 0.8 : 0.5 })),
