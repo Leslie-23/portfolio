@@ -9,6 +9,7 @@ export function ownership(role: string) {
   if (/cto/i.test(role)) return "CTO";
   if (/architect/i.test(role)) return "Architect";
   if (/team/i.test(role)) return "Team project";
+  if (/contribut/i.test(role)) return "Contributed";
   if (/author/i.test(role)) return "Built";
   return "Built";
 }
