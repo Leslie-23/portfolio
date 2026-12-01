@@ -117,20 +117,15 @@ export default function Home() {
       <Slide id="work" label="Portfolio" deck>
         <H className="t-slide mt-7 md:mt-12">What I founded, lead and built</H>
         <AppMarquee />
-        {lead.image && (
-          <Link href={`/work/${lead.slug}`} className="group bleed mt-8 block md:mt-12">
-            <div className="relative h-[52vw] max-h-[620px] min-h-[240px] overflow-hidden bg-soft">
-              <Image src={lead.image} alt={`${lead.name}: a screen from the real product`} fill priority sizes="100vw" className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.012]" />
+        <Link href={`/work/${lead.slug}`} className="group mt-8 block md:mt-12">
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
+            <div>
+              <p className="label text-mute">{ownership(lead.role)} · {lead.year}</p>
+              <h3 className="t-big mt-2 u">{lead.name}</h3>
             </div>
-            <div className="mx-auto flex max-w-[1280px] flex-wrap items-end justify-between gap-x-10 gap-y-3 px-5 pt-5 sm:px-8 lg:px-14">
-              <div>
-                <p className="label text-mute">{ownership(lead.role)} · {lead.year}</p>
-                <h3 className="t-big mt-2">{lead.name}</h3>
-              </div>
-              <p className="max-w-[52ch] text-[16px] leading-relaxed text-body">{lead.blurb}</p>
-            </div>
-          </Link>
-        )}
+            <p className="max-w-[52ch] text-[16px] leading-relaxed text-body">{lead.blurb}</p>
+          </div>
+        </Link>
         <EditorialIndex items={WORK.map((w) => ({ slug: w.slug, name: w.name, year: w.year, category: w.category, image: w.image ?? w.phones?.[0] ?? w.gallery?.[0]?.src ?? w.shots?.[0]?.src }))} />
         <div className="mt-12 md:mt-16">
           <ul className="swipe grid gap-3 md:grid-cols-5">
