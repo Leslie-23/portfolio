@@ -2,6 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
+import { PERSON } from "@/lib/data";
 
 export type Tile = { slug: string; name: string; year: string; category: string; image?: string };
 
@@ -52,7 +53,7 @@ export default function EditorialIndex({ items }: { items: Tile[] }) {
         <div ref={sc} role="region" aria-label="All projects, scroll sideways" tabIndex={0} className="mag-scroll h-[52vw] max-h-[620px] min-h-[240px] overflow-x-auto overflow-y-hidden bg-ink">
           <ul className="mag h-full w-max">
             <li className="mag-t flex flex-col justify-between bg-ink p-5 text-white md:p-8" style={{ "--c": 1, "--cs": MAST, "--r": 1, "--rs": 3 } as React.CSSProperties}>
-              <p className="label !text-[10px] text-accent md:!text-[11px]"><span className="max-md:hidden">Issue {new Date().getFullYear()} · </span>The index</p>
+              <p className="label !text-[10px] text-accent md:!text-[11px]"><span className="max-md:hidden">Issue {PERSON.year} · </span>The index</p>
               <div>
                 <p className="text-[clamp(44px,6.4vw,104px)] font-medium leading-[0.88] tracking-[-0.06em]">{items.length}<span className="text-accent">.</span></p>
                 <p className="mt-2 text-[clamp(18px,2vw,30px)] font-medium leading-[1.02] tracking-[-0.03em]">projects,<br />{span}</p>
