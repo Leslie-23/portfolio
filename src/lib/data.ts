@@ -8,7 +8,6 @@ export const PERSON = {
   place: "Accra, Ghana",
   country: "GHANA",
   email: "leslieajayi27@gmail.com",
-  whatsapp: "233271237965",   // international format, no plus or spaces: wa.me/<this>
   year: 2026,
   links: {
     github: "https://github.com/Leslie-23",
