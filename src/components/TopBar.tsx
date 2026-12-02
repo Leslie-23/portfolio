@@ -84,7 +84,7 @@ export default function TopBar() {
           ))}
         </nav>
         <div className="relative shrink-0 border-t border-line px-5 py-5 pb-[calc(20px+env(safe-area-inset-bottom))]">
-          <a href={whatsappHref("Hi Leslie, I found you through your website.")} target="_blank" rel="noopener noreferrer" className="btn btn-solid w-full justify-center">Message me on WhatsApp</a>
+          <a href={whatsappHref("Hi Leslie, I found you through your website.")} target="_blank" rel="noopener noreferrer" className="btn btn-solid w-full justify-center">Message me</a>
         </div>
       </div>
     )}

@@ -166,7 +166,7 @@ export default function PriceConfigurator() {
                 {est.lines.map((l) => <div key={l.label} className="flex justify-between gap-4 py-2.5"><dt className="text-mute">{l.label}</dt><dd className="font-medium">{l.value}</dd></div>)}
               </dl>
               <p className="mt-4 text-[13px] leading-snug text-mute">An indicative range for design, development, testing and launch, not a quote. Hosting and other running costs are extra.</p>
-              <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-solid mt-5 w-full justify-center">Send me this on WhatsApp</a>
+              <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-solid mt-5 w-full justify-center">Send me this estimate</a>
             </>
           )}
           {dirty && <button type="button" onClick={() => { setSel(DEFAULTS); setShown(1); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="u mt-4 text-[14px] text-mute">Start again</button>}

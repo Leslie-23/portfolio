@@ -71,9 +71,9 @@ export default function Elena() {
   // ---- the conversation, step by step ----
   const restart = () => { timers.current.forEach(clearTimeout); timers.current = []; ctx.current = {}; setLog([]); setChoices([]); setTyping(false); setAway(false); hello(); };
   const toBye = () => say("Anything else I can do?");
-  const toEmail = () => say("I can't see Leslie's calendar, so I've written a WhatsApp message for you: what it's about and when suits you. One tap opens it, and he replies with times.", [
-    { label: "Open WhatsApp", primary: true, run: () => { you("Open WhatsApp"); window.open(waLink(), "_blank", "noopener,noreferrer"); later(() => say("Opened. Add a line or two about what you need and send it. Anything else?"), 400); } },
-    { label: "Show me the contact section", run: () => { you("Show me the contact section"); showMe("#contact a[href^='https://wa.me/']", "That's his WhatsApp button, right there. His email and LinkedIn are next to it. Anything else?", []); } },
+  const toEmail = () => say("I can't see Leslie's calendar, so I've written a message for you: what it's about and when suits you. One tap opens it, and he replies with times.", [
+    { label: "Open the message", primary: true, run: () => { you("Open the message"); window.open(waLink(), "_blank", "noopener,noreferrer"); later(() => say("Opened. Add a line or two about what you need and send it. Anything else?"), 400); } },
+    { label: "Show me the contact section", run: () => { you("Show me the contact section"); showMe("#contact a[href^='https://wa.me/']", "That's the button to message him, right there. His LinkedIn is next to it. Anything else?", []); } },
     { label: "Copy his address", run: async () => { you("Copy his address"); try { await navigator.clipboard.writeText(PERSON.email); say(`Copied: ${PERSON.email}. Anything else?`); } catch { say(`It's ${PERSON.email}. Anything else?`); } } },
   ]);
   const toWhen = () => say("And when suits you?", ["This week", "Next week", "I'll say in the message"].map((w) => ({ label: w, run: () => { you(w); ctx.current.when = w === "I'll say in the message" ? undefined : w.toLowerCase(); toEmail(); } })));
