@@ -1,4 +1,5 @@
 import { PERSON } from "@/lib/data";
+import { whatsappHref } from "@/lib/contact";
 import Slide, { H } from "./Slide";
 import OriginsGlobe from "./OriginsGlobe";
 import Clock from "./Clock";
@@ -19,10 +20,10 @@ export default function Ask({ deck = false }: { deck?: boolean }) {
         <p className="pill label mt-8 text-ink md:mt-16">Based in Accra, Ghana</p>
         <H className="t-hero mt-6 !text-[clamp(44px,5.6vw,92px)]">Have a problem worth solving?</H>
         <p className="t-lead mt-7 max-w-[46ch] !text-ink">
-          I&apos;m interested in engineering roles, product collaborations and well-scoped builds. Email is the fastest way to reach me.
+          I&apos;m interested in engineering roles, product collaborations and well-scoped builds. A message is the fastest way to reach me.
         </p>
         <div className="mt-7 flex flex-wrap gap-3">
-          <a href={`mailto:${PERSON.email}`} className="btn btn-solid">{PERSON.email}</a>
+          <a href={whatsappHref("Hi Leslie, I found you through your website.")} target="_blank" rel="noopener noreferrer" className="btn btn-solid">Message me</a>
           <a href={PERSON.links.linkedin} target="_blank" rel="noopener noreferrer" className="btn">LinkedIn</a>
           <a href="/Leslie-Paul-Ajayi-CV.pdf" download className="btn">Download CV<span className="label ml-2 text-mute">PDF</span></a>
         </div>

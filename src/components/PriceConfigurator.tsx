@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BASE, DEFAULTS, DESIGNS, FEATURES, MODES, PACES, SIZES, cedi, estimate, type Selection } from "@/lib/pricing";
-import { PERSON } from "@/lib/data";
+import { whatsappHref } from "@/lib/contact";
 
 function Step({ n, title, hint, children, setRef }: { n: string; title: string; hint?: string; children: React.ReactNode; setRef: (el: HTMLDivElement | null) => void }) {
   return (
@@ -69,11 +69,10 @@ export default function PriceConfigurator() {
       `Size: ${g(SIZES, sel.size ?? "medium")}`, `Building: ${g(BASE, sel.type!)}`,
       `Features: ${feats.length ? feats.join(", ") : "none beyond the basics"}`,
       `Design: ${g(DESIGNS, sel.design ?? "template")}`, `How we work: ${g(MODES, sel.mode ?? "sprints")}`, `Pace: ${g(PACES, sel.pace ?? "standard")}`, "",
-      `Estimate: ${cedi(est.low)} to ${cedi(est.high)}, about ${est.weeksLow}–${est.weeksHigh} weeks.`, "",
-      "A bit about the project:", "",
+      `Estimate: ${cedi(est.low)} to ${cedi(est.high)}, about ${est.weeksLow}–${est.weeksHigh} weeks.`,
     ].join("\n");
   }, [est, sel]);
-  const mailto = `mailto:${PERSON.email}?subject=${encodeURIComponent("Project estimate")}&body=${encodeURIComponent(summary)}`;
+  const wa = whatsappHref(summary);
   const dirty = JSON.stringify(sel) !== JSON.stringify(DEFAULTS);
 
   const result = (compact = false) => (
@@ -107,7 +106,7 @@ export default function PriceConfigurator() {
             <div className="grid gap-3 sm:grid-cols-2">
               {BASE.map((x) => <Choice key={x.id} type="radio" name="type" checked={sel.type === x.id} onChange={() => pick("type", x.id, 1)} title={x.label} body={x.what} aside={`From ${cedi(x.from)}`} />)}
               {/* doesn't touch the estimate: a custom build can't be priced from boxes, so it goes straight to a conversation */}
-              <a href={`mailto:${PERSON.email}?subject=${encodeURIComponent("Custom project")}`} className="group flex h-full flex-col rounded-[16px] border border-ink bg-ink p-4 text-white transition-colors hover:bg-ink/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink md:p-5">
+              <a href={whatsappHref("Hi Leslie, I have a custom project I would like to talk about.")} target="_blank" rel="noopener noreferrer" className="group flex h-full flex-col rounded-[16px] border border-ink bg-ink p-4 text-white transition-colors hover:bg-ink/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-ink md:p-5">
                 <span className="flex items-start justify-between gap-3">
                   <span className="text-[17px] font-medium leading-snug tracking-[-0.02em]">Custom</span>
                   <span aria-hidden className="mt-0.5 transition-transform group-hover:translate-x-0.5">→</span>
@@ -167,7 +166,7 @@ export default function PriceConfigurator() {
                 {est.lines.map((l) => <div key={l.label} className="flex justify-between gap-4 py-2.5"><dt className="text-mute">{l.label}</dt><dd className="font-medium">{l.value}</dd></div>)}
               </dl>
               <p className="mt-4 text-[13px] leading-snug text-mute">An indicative range for design, development, testing and launch, not a quote. Hosting and other running costs are extra.</p>
-              <a href={mailto} className="btn btn-solid mt-5 w-full justify-center">Send me this estimate</a>
+              <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-solid mt-5 w-full justify-center">Send me this estimate</a>
             </>
           )}
           {dirty && <button type="button" onClick={() => { setSel(DEFAULTS); setShown(1); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="u mt-4 text-[14px] text-mute">Start again</button>}
@@ -178,7 +177,7 @@ export default function PriceConfigurator() {
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 px-5 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:hidden">
         <div className="flex items-center justify-between gap-3">
           {result(true)}
-          {est && <a href={mailto} className="btn btn-solid shrink-0 !h-10 !px-4 !text-[14px]">Send</a>}
+          {est && <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-solid shrink-0 !h-10 !px-4 !text-[14px]">Send</a>}
         </div>
       </div>
     </div>

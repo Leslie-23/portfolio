@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { whatsappHref } from "@/lib/contact";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 /** A command palette (press / or Ctrl/Cmd+K) and a small terminal (press ~), for people who live on the keyboard.
@@ -63,7 +64,7 @@ export default function Console({ data }: { data: ConsoleData }) {
     ...PAGES.map((p) => ({ id: p.path, label: `Go to ${p.name}`, hint: p.path, keys: `${p.name} ${p.also}`, run: () => go(p.path) })),
     ...data.work.filter((w) => w.tier === "case").map((w) => ({ id: w.slug, label: `Open ${w.name}`, hint: w.category, keys: `${w.name} ${w.slug} ${w.category}`, run: () => go(`/work/${w.slug}`) })),
     { id: "terminal", label: "Open the terminal", hint: "~", keys: "terminal shell console", run: () => { setPalette(false); setTerm(true); } },
-    { id: "email", label: "Email Leslie", hint: data.email, keys: "email mail hire contact", run: () => { location.href = `mailto:${data.email}`; } },
+    { id: "message", label: "Message Leslie", hint: "opens a chat", keys: "message chat text email mail whatsapp hire contact", run: () => window.open(whatsappHref("Hi Leslie, I found you through your website."), "_blank", "noopener,noreferrer") },
     { id: "github", label: "Leslie on GitHub", hint: "github.com/Leslie-23", keys: "github code repos", run: () => window.open(data.github, "_blank", "noopener,noreferrer") },
     ...(data.music ? [{ id: "music", label: "Play or pause the music", hint: "m", keys: "music play pause sound song", run: () => { setPalette(false); dispatchEvent(new Event("toggle-music")); } }] : []),
     { id: "surprise", label: "Surprise me", hint: "do not press", keys: "surprise glitch random fun", run: surprise },

@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BASE } from "@/lib/pricing";
 import { PERSON } from "@/lib/data";
+import { whatsappHref } from "@/lib/contact";
 
 /* Elena, Leslie's assistant on this site. She comes in a few seconds after the page settles and asks one question:
    are you here to book Leslie, or to hire him for a project? From there she either does the thing (opens the price builder with the
@@ -61,21 +62,21 @@ export default function Elena() {
     later(() => { setAway(false); say(after, next); }, 3200);
   };
 
-  const mailto = () => {
+  const waLink = () => {
     const c = ctx.current;
-    const body = [`Hi Leslie,`, ``, `I found you through your site (Elena helped me write this).`, `I'd like to talk about: ${c.purpose ?? "working together"}.`, c.when ? `A good time for me: ${c.when}.` : ``, ``, `A bit about me and what I need:`, ``].filter((x, i, a) => !(x === "" && a[i - 1] === "")).join("\n");
-    return `mailto:${PERSON.email}?subject=${encodeURIComponent(c.purpose ? `Let's talk: ${c.purpose}` : "Let's talk")}&body=${encodeURIComponent(body)}`;
+    const body = [`Hi Leslie, Elena helped me write this.`, `I'd like to talk about: ${c.purpose ?? "working together"}.`, c.when ? `A good time for me: ${c.when}.` : ``].filter(Boolean).join("\n");
+    return whatsappHref(body);
   };
 
   // ---- the conversation, step by step ----
   const restart = () => { timers.current.forEach(clearTimeout); timers.current = []; ctx.current = {}; setLog([]); setChoices([]); setTyping(false); setAway(false); hello(); };
   const toBye = () => say("Anything else I can do?");
-  const toEmail = () => say("I can't see Leslie's calendar, so I've written the email for you: what it's about and when suits you. One tap opens it, and he replies with times.", [
-    { label: "Open the email", primary: true, run: () => { you("Open the email"); location.href = mailto(); later(() => say("Opened. Add a line or two about what you need and send it. Anything else?"), 400); } },
-    { label: "Show me the contact section", run: () => { you("Show me the contact section"); showMe("#contact a[href^='mailto:']", "That's his email, right there. You can also reach him on LinkedIn. Anything else?", []); } },
+  const toEmail = () => say("I can't see Leslie's calendar, so I've written a message for you: what it's about and when suits you. One tap opens it, and he replies with times.", [
+    { label: "Open the message", primary: true, run: () => { you("Open the message"); window.open(waLink(), "_blank", "noopener,noreferrer"); later(() => say("Opened. Add a line or two about what you need and send it. Anything else?"), 400); } },
+    { label: "Show me the contact section", run: () => { you("Show me the contact section"); showMe("#contact a[href^='https://wa.me/']", "That's the button to message him, right there. His LinkedIn is next to it. Anything else?", []); } },
     { label: "Copy his address", run: async () => { you("Copy his address"); try { await navigator.clipboard.writeText(PERSON.email); say(`Copied: ${PERSON.email}. Anything else?`); } catch { say(`It's ${PERSON.email}. Anything else?`); } } },
   ]);
-  const toWhen = () => say("And when suits you?", ["This week", "Next week", "I'll say in the email"].map((w) => ({ label: w, run: () => { you(w); ctx.current.when = w === "I'll say in the email" ? undefined : w.toLowerCase(); toEmail(); } })));
+  const toWhen = () => say("And when suits you?", ["This week", "Next week", "I'll say in the message"].map((w) => ({ label: w, run: () => { you(w); ctx.current.when = w === "I'll say in the message" ? undefined : w.toLowerCase(); toEmail(); } })));
   const toBook = () => say("Happy to. What's it about?", [
     { label: "A quick intro call", purpose: "an intro call" }, { label: "A role at my company", purpose: "a role at my company" }, { label: "A project", purpose: "a project" },
   ].map((o) => ({ label: o.label, run: () => { you(o.label); ctx.current.purpose = o.purpose; toWhen(); } })));

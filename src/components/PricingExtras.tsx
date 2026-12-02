@@ -1,4 +1,4 @@
-import { PERSON } from "@/lib/data";
+import { whatsappHref } from "@/lib/contact";
 import { PRICE_DRIVERS, PRICE_OTHER, PRICE_RUNNING } from "@/lib/pricing";
 
 /** What the estimate leaves out or depends on: other ways of working, what moves the price, and costs after launch. */
@@ -13,7 +13,7 @@ export default function PricingExtras() {
               <h3 className="text-[20px] font-medium tracking-[-0.03em]">{o.name}</h3>
               <p className="mt-2 flex-1 text-[15px] leading-relaxed text-body">{o.what}</p>
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <a href={`mailto:${PERSON.email}?subject=${encodeURIComponent(o.subject)}`} className="btn btn-solid">{o.cta}</a>
+                <a href={whatsappHref(`Hi Leslie, I am getting in touch about: ${o.subject.replace(/ enquiry$/i, "")}.`)} target="_blank" rel="noopener noreferrer" className="btn btn-solid">{o.cta}</a>
                 <p className="label text-mute">{o.price}</p>
               </div>
             </li>
