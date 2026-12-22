@@ -32,7 +32,12 @@ const nextConfig: NextConfig = {
       // this site never needs the camera, microphone, location or payment sheet
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
     ];
-    return [{ source: "/:path*", headers }];
+    // the payment panel is plain HTML with no scripts, so it can have a strict policy (a later rule wins for the same header)
+    const panel = [{ key: "Content-Security-Policy", value: "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'" }];
+    return [
+      { source: "/:path*", headers },
+      { source: "/:path*", has: [{ type: "host" as const, value: "payment.leslieajayi.com" }], headers: panel },
+    ];
   },
   partialPrefetching: true,
   turbopack: {
