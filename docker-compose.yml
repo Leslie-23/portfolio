@@ -5,6 +5,10 @@ services:
     restart: unless-stopped
     mem_limit: 1g
     cpus: 1.0
+    # secrets live in a file on the server, outside the repo (names are listed in .env.example)
+    env_file:
+      - path: ${HOME}/portfolio.env
+        required: false
     networks: [proxy]
 networks:
   proxy:
