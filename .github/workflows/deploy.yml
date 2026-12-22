@@ -1,3 +1,5 @@
+# DEPLOY RULE: push or merge to main only between 02:00 and 03:00 Ghana time (GMT). Payments for other projects pass
+# through this server (src/app/api/v1), and a deploy restarts it.
 # Push to main -> build and deploy on our own server (no Vercel). The SSH key in DEPLOY_SSH_KEY can only run the
 # server's deploy script for one commit sha of this public repo; it has no shell. See ~/bin/portfolio-deploy.sh on the server.
 name: Deploy to server
