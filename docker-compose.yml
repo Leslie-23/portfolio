@@ -6,6 +6,9 @@ services:
     mem_limit: 1g
     cpus: 1.0
     # secrets live in a file on the server, outside the repo (names are listed in .env.example)
+    # payment settings and their history; kept across deploys ("docker compose down -v" would delete it)
+    volumes:
+      - payment_settings:/data
     env_file:
       - path: ${HOME}/portfolio.env
         required: false
@@ -13,3 +16,5 @@ services:
 networks:
   proxy:
     external: true
+volumes:
+  payment_settings:
